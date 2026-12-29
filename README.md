@@ -1,108 +1,109 @@
-# KRISHIVED — AI-Based Agricultural Decision Support System
+# KrishiVed-AI
 
-KRISHIVED is a bilingual/trilingual (**English, Marathi, Hindi**) agricultural decision-support web application built for farmers in Maharashtra, India. It combines soil and weather inputs, a Random Forest crop recommendation model, explainable tree-path feature contributions, FAO-56 irrigation estimates, ICAR-based fertilizer guidance, reference APMC mandi prices, government schemes, and agricultural loan workflows.
+**AI-powered crop recommendation and agricultural decision-support platform.**
 
-> **Important Disclosure:** KRISHIVED is a decision-support tool, **not** a guarantee of real-world yield, profit, crop success, loan approval, or scheme eligibility. Model metrics and mandi prices are based on **synthetic datasets** — see [Model Evaluation Disclosures](#12-model-evaluation-disclosures) and [Data Limitations](#13-data-limitations).
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E?logo=javascript&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/ML-scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-39E879.svg)
 
 ---
 
-## 1. Project Overview
+## Overview
 
-KRISHIVED provides a single dark-themed, responsive web workspace where farmers and students can:
-- Generate ranked Top 5 crop recommendations from soil and climate inputs.
-- Analyze any individual crop across 22 supported crop classes or compare up to 3 crops.
-- Inspect weather conditions, irrigation plans, nutrient gaps, reference mandi trends, government schemes, and KCC/equipment loan guidance.
-- Switch seamlessly between **English (`EN`)**, **Marathi (`MR`)**, and **Hindi (`HI`)**.
-- Optionally register/sign in (email or mobile + password) to save farm profiles and crop analysis reports.
+**KrishiVed-AI** is an agricultural decision-support web application designed for farmers and agricultural learners in Maharashtra, India. It combines machine-learning crop ranking with practical supporting tools — weather outlook, irrigation planning, fertilizer calculations, reference mandi prices, government schemes, and loan guidance — in a single responsive interface supporting **English, Marathi, and Hindi**.
 
-## 2. Problem Statement
+KrishiVed-AI focuses on transparency and honest uncertainty communication: model vote share is shown separately from contextual farm suitability, out-of-distribution (OOD) inputs are clearly flagged, and synthetic reference data is explicitly disclosed.
 
-Small and marginal farmers frequently make crop selection, irrigation, fertilizer, and selling decisions without unified access to localized soil, weather, market, and scheme information. Technical tools are often English-only, overly complex, or opaque about why a crop is suggested and what data limitations exist.
+---
 
-## 3. Project Objectives
+## Key Features
 
-- Provide understandable, localized (EN / MR / HI) crop decision support.
-- Separate raw model output from contextual farm suitability scores honestly.
-- Warn users when input values fall outside observed training data ranges (Out-of-Distribution warnings).
-- Combine weather, irrigation, fertilizer, reference market, schemes, and loans in one responsive interface.
-- Keep user accounts, saved farms, and saved reports optional so core tools work cleanly in Guest Mode.
+- **ML-Based Crop Recommendation** — Top 5 ranked crop suggestions using a Random Forest classifier (`N, P, K, temperature, humidity, pH, rainfall`) blended separately with contextual farm suitability (`Recommendation Fit Score = 0.40 × RF Vote Share + 0.60 × Contextual Suitability`).
+- **Explainable AI (Saabas Tree-Path Decomposition)** — Additive per-feature attribution showing which soil/weather inputs pushed a crop's model probability up or down. *(Path-dependent approximation — not order-independent game-theoretic TreeSHAP.)*
+- **Out-of-Distribution (OOD) Warnings** — Flags inputs outside the observed univariate training dataset bounds and cautions that predictions may be less reliable.
+- **Crop-Specific Analysis & Comparison** — Dedicated 9-section analysis report across 22 supported crops plus 2–3 crop side-by-side comparison.
+- **Crop Advisory Module** — Growth timeline, FAO-56 water demand & irrigation planner, ICAR-aligned NPK fertilizer gap calculations, and risk notes.
+- **Weather Information** — Keyless Open-Meteo integration with district selection, browser geolocation + reverse-geocoding support, and regional climatology fallback.
+- **Market Price Interface** — 22-crop regional reference APMC table with mandi filtering, quarterly trends, and 3-month quantile forecast bounds.
+- **Government Schemes & Loans** — Informational discovery of agricultural schemes and KCC/equipment loan checklists with official portal links.
+- **Optional Accounts & Farm Management** — Email or mobile + password authentication (Argon2id, HttpOnly cookie sessions, CSRF protection), saved farm profiles (with mandatory Taluka and Village validation), and saved analysis reports. All core tools remain usable in Guest Mode.
+- **Trilingual Localization** — English (`EN`), Marathi (`MR`), and Hindi (`HI`) interface and dynamic advisory content.
 
-## 4. Main Features
+---
 
-- **Top 5 Crop Recommendations** — Random Forest ranking with separate RF vote share, contextual suitability, and Recommendation Fit Score (`0.40 × RF Vote Share + 0.60 × Contextual Suitability`).
-- **Out-of-Distribution (OOD) Warnings** — Flags inputs outside the observed training CSV range (e.g., extreme soil pH) without silently hiding the risk.
-- **Crop-Specific Analysis (`/analysis`)** — 9-section report for any of the 22 supported crops plus 2–3 crop comparison.
-- **Crop Advisory (`/advisory/:cropKey`)** — Growth timeline, approximate Saabas tree-path attribution, FAO-56 water demand & irrigation planner, ICAR NPK fertilizer schedule, APMC reference trends, condition-aware fit, and risk notes.
-- **Weather (`/weather`)** — Keyless Open-Meteo integration with district selection, browser GPS + reverse geocoding fallback, and regional climatology fallback.
-- **Market Prices (`/market`)** — 22-crop regional reference table with mandi filtering, quarterly trends, and 3-month quantile forecast bounds.
-- **Government Schemes (`/schemes`) & Loans (`/loans`)** — Curated informational discovery with official portal links and loan checklists.
-- **Authentication, My Farms & Saved Reports** — Optional email/mobile + password accounts using Argon2id hashing, HttpOnly cookie sessions, CSRF protection, and SQLite/PostgreSQL persistence. Mandatory **Taluka** and **Village** fields are enforced on farm create/update.
+## Technology Stack
 
-## 5. Technology Stack
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 19, JavaScript (ES Modules), Vite 6, React Router DOM 7, Recharts, Lucide React, custom Dark Premium CSS |
+| **Backend** | Python 3.11+, FastAPI, Uvicorn, Pydantic v2, SQLAlchemy, Alembic, Pandas, NumPy, HTTPX, Argon2id (`argon2-cffi`) |
+| **Machine Learning** | scikit-learn (`RandomForestClassifier`, `GradientBoostingRegressor`), additive Saabas tree-path attribution, univariate OOD detector |
+| **Database** | SQLite (local development configuration); PostgreSQL DDL supported via SQLAlchemy/Alembic |
+| **External Services (Optional)** | Open-Meteo weather API (keyless), OpenStreetMap Nominatim reverse geocoding, Browser Geolocation API |
+| **Testing & Build** | `pytest` (backend regression suite), `vite build` (frontend production bundle) |
 
-- **Frontend:** React 19, Vite 6, React Router DOM 7, Recharts, Lucide React, custom Dark Premium CSS design system, EN/MR/HI JSON localization.
-- **Backend:** Python, FastAPI, Uvicorn, Pydantic v2, SQLAlchemy, Alembic, Pandas, NumPy, HTTPX, Argon2id (`argon2-cffi`).
-- **Machine Learning:** scikit-learn (`RandomForestClassifier`, comparison baselines: Logistic Regression, Decision Tree, RBF SVM), `GradientBoostingRegressor` quantile price forecaster, additive Saabas tree-path feature attribution.
-- **External APIs (Optional / Keyless):** Open-Meteo weather API, OpenStreetMap Nominatim reverse geocoding, Browser Geolocation API.
+---
 
-## 6. Architecture Overview
+## Architecture
 
-```text
-React 19 + Vite 6 Frontend (EN / MR / HI)
-        │  (/api proxy in dev/preview)
-        ▼
-FastAPI Backend (backend/app/main.py)
-  ├── Routers: recommend, advisory, analysis, weather, market, schemes, loans, auth, farms, reports
-  ├── Engines: recommender, advisory, hydrology (FAO-56), fertilizer (ICAR), xai_explainer
-  ├── ML Artifacts: Random Forest classifier + quantile price forecaster + OOD detector
-  └── Persistence (optional): SQLAlchemy + Alembic (SQLite local / PostgreSQL supported in DDL)
+```mermaid
+flowchart LR
+    U["User (Farmer / Student)"] --> F["React 19 + Vite 6 Frontend (EN / MR / HI)"]
+    F -->|"/api requests"| B["FastAPI Backend"]
+    B --> R["API Routers (recommend, advisory, analysis, weather, market, auth, farms, reports)"]
+    R --> REC["Crop Recommendation Engine"]
+    R --> ENG["Advisory / FAO-56 Hydrology / ICAR Fertilizer Engines"]
+    REC --> XAI["Explainability (Saabas) & Univariate OOD Module"]
+    R --> DB["Local Persistence (SQLite; PostgreSQL DDL)"]
+    R --> EXT["Optional External Services (Open-Meteo, Nominatim)"]
 ```
 
-## 7. Folder Structure
+---
 
-```text
-KrishiVed-GitHub-Public/
-├── .gitignore
-├── README.md
-├── docker-compose.test.yml
-├── backend/
-│   ├── .env.example
-│   ├── alembic.ini
-│   ├── requirements.txt
-│   ├── alembic/              # Database migrations
-│   ├── app/
-│   │   ├── config.py
-│   │   ├── main.py
-│   │   ├── schemas.py
-│   │   ├── core/             # Security, cookies, rate limiting
-│   │   ├── data/             # Reference datasets & JSON knowledge files
-│   │   ├── data_i18n/        # Hindi / Marathi localization overlays
-│   │   ├── db/               # SQLAlchemy models & session management
-│   │   ├── engines/          # Recommender, advisory, hydrology, fertilizer, XAI
-│   │   ├── ml/               # OOD detector & model artifacts
-│   │   └── routers/          # FastAPI API routers
-│   └── tests/                # Automated pytest regression suite
-├── frontend/
-│   ├── index.html
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── vite.config.js
-│   └── src/
-│       ├── components/       # Shared shell, charts, forms, banners, dialogs
-│       ├── context/          # AppContext (session, language, weather, auth)
-│       ├── i18n/             # en.json, mr.json, hi.json, cropNames.js
-│       ├── pages/            # 12 route pages
-│       └── utils/            # API helper
-└── docs/                     # Architecture, verification & audit reports
-```
+## Machine Learning Details
 
-## 8. Installation Instructions
+Evaluation metrics from the project's synthetic dataset (`crop_model_metrics.json`):
+
+| Metric | Value |
+| :--- | :--- |
+| **Dataset Size** | 2,200 synthetic samples |
+| **Crop Classes** | 22 |
+| **Input Features** | 7 (`N`, `P`, `K`, `temperature`, `humidity`, `ph`, `rainfall`) |
+| **Selected Model** | Random Forest Classifier |
+| **Holdout Test Accuracy** | **87.27%** |
+| **5-Fold Cross-Validation Accuracy** | **87.91%** |
+| **Macro F1-Score** | **87.11%** |
+
+**Comparison Baselines (same synthetic dataset):**
+- SVM (RBF): `86.59%` holdout / `85.91%` 5-fold CV
+- Logistic Regression: `86.36%` holdout / `85.73%` 5-fold CV
+- Decision Tree: `80.68%` holdout / `79.64%` 5-fold CV
+
+> **Important Disclosure:** These metrics are evaluated exclusively on **synthetic data**. They do **not** establish real-world Maharashtra or village-level agricultural accuracy. Predictions are informational decision-support outputs and must not replace expert agronomic advice.
+
+---
+
+## Trust and Data Limitations
+
+- **Synthetic APMC Market Prices:** Mandi prices in the application are **synthetic reference data**, not verified live auction rates. Always verify prices with your local APMC or the official e-NAM portal before selling.
+- **No Live e-NAM Integration:** No live e-NAM or government auction API feed is configured by default.
+- **External Weather Dependency:** Live weather telemetry depends on Open-Meteo availability and network access; the app falls back to regional climatology estimates when unavailable.
+- **Univariate OOD Detection:** Out-of-distribution checks use univariate observed min/max bounds from the training CSV and do not capture multivariate feature combinations.
+- **Excluded Public Artifacts:** Datasets, curated reference JSONs, and trained `.joblib` model binaries are intentionally **excluded** from this public repository pending redistribution-rights confirmation.
+
+---
+
+## Installation and Local Setup
 
 ### Prerequisites
-- Python 3.11+ (verified locally with Python 3.15)
-- Node.js 18+ and npm (verified locally with Node 24)
+- **Python 3.11+** (development environment tested locally on Python 3.15.0; compatibility with other Python versions is not separately verified; see `backend/requirements.txt` for pinned versions)
+- **Node.js 18+** and **npm** (verified locally with Node 24)
 
-### Backend Setup
+### 1. Backend Setup
 ```bash
 python -m venv .venv
 # Windows PowerShell:
@@ -113,92 +114,134 @@ source .venv/bin/activate
 pip install -r backend/requirements.txt
 ```
 
-### Generate Local Datasets & ML Artifacts (Required Before Running Backend)
-Datasets and trained model binaries are **excluded** from this public repository. Generate the core datasets and train both models locally from the project root in this order:
-```bash
-python backend/app/ml/dataset_builder.py
-python backend/app/ml/train_crop_model.py
-python backend/app/ml/train_price_model.py
-```
-> **Note:** Curated JSON reference files (`schemes.json`, `loans.json`, `maharashtra_districts.json`, `mandis.json`, and `backend/app/data_i18n/*.json`) are also excluded from this public release candidate and are required locally for the Schemes, Loans, District/Weather metadata, Mandi filter, and localized overlay features.
+### 2. Local Data & Model Artifacts (Important)
+> **Fresh Clone Notice:** A fresh clone of this public repository is **not** a complete out-of-the-box installation. Datasets, serialized `.joblib` model binaries, curated reference JSONs, and localization overlay JSONs are excluded. Modules that depend on unavailable resources will not run until those resources are supplied locally or from an authorized source.
 
-### Frontend Setup
+Supply `backend/app/data/mandis.json` before running `dataset_builder.py` (the script reads it as an input), then generate the core synthetic datasets and train both models locally from the repository root:
+```bash
+python backend/app/ml/dataset_builder.py        # writes crop_knowledge.json, crop_recommendation.csv, apmc_mandi_prices.csv
+python backend/app/ml/train_crop_model.py       # writes rf_crop_model.joblib, crop_model_metrics.json
+python backend/app/ml/train_price_model.py      # writes price_quantile_forecaster.joblib, price_model_metrics.json
+```
+
+These scripts do **not** recreate:
+- `schemes.json`
+- `loans.json`
+- `maharashtra_districts.json`
+- `mandis.json`
+- `backend/app/data_i18n/*.json`
+
+These excluded resources are not downloadable from this repository and must be supplied separately from an authorized source.
+
+### 3. Frontend Setup
 ```bash
 cd frontend
 npm ci
 cd ..
 ```
 
-## 9. Backend and Frontend Startup Instructions
+### 4. Environment Configuration
+Copy `backend/.env.example` to `backend/.env` and set only the values you need:
 
-### Start Backend API (`http://127.0.0.1:8000`)
-```bash
-uvicorn app.main:app --host 127.0.0.1 --port 8000 --app-dir backend
+```env
+KRISHIVED_WEATHER_PROVIDER=open-meteo
+KRISHIVED_CORS_ORIGINS=["http://localhost:5173","http://127.0.0.1:5173"]
+KRISHIVED_AUTH_ENABLED=false
 ```
 
-### Start Frontend Dev Server (`http://localhost:5173`)
+To enable optional user accounts, saved farms, and saved reports, set `KRISHIVED_AUTH_ENABLED=true` along with:
+- `KRISHIVED_DATABASE_URL` (e.g. `sqlite:///./krishived_local.db` or a PostgreSQL URL)
+- `KRISHIVED_SESSION_SECRET` (random 32+ character string)
+- `KRISHIVED_CSRF_SECRET` (random 32+ character string)
+- `KRISHIVED_SESSION_COOKIE_SECURE` (`false` for local HTTP, `true` behind HTTPS)
+
+### 5. Run Locally
 ```bash
+# Terminal 1 — FastAPI backend (http://127.0.0.1:8000)
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --app-dir backend
+
+# Terminal 2 — React + Vite frontend (http://localhost:5173)
 npm --prefix frontend run dev
 ```
 
-### Production Frontend Build
-```bash
-npm --prefix frontend run build
+---
+
+## Project Structure
+
+```text
+KrishiVed-AI/
+├── .gitignore
+├── LICENSE
+├── README.md
+├── docker-compose.test.yml
+├── backend/
+│   ├── .env.example
+│   ├── alembic.ini
+│   ├── requirements.txt
+│   ├── alembic/              # Database migration scripts
+│   ├── app/
+│   │   ├── config.py
+│   │   ├── main.py
+│   │   ├── schemas.py
+│   │   ├── core/             # Security, cookies, OTP interface, i18n helpers
+│   │   ├── db/               # SQLAlchemy models & session management
+│   │   ├── engines/          # Recommender, advisory, FAO-56, ICAR, weather, market
+│   │   ├── ml/               # dataset_builder, train scripts, OOD & Saabas XAI
+│   │   └── routers/          # FastAPI API routes
+│   └── tests/                # Automated pytest regression suite
+├── frontend/
+│   ├── index.html
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── vite.config.js
+│   └── src/
+│       ├── App.jsx
+│       ├── index.css         # Dark Premium design system
+│       ├── components/       # Shared shell, charts, forms, banners, dialogs
+│       ├── context/          # AppContext (session, language, weather, auth)
+│       ├── i18n/             # en.json, mr.json, hi.json, cropNames.js
+│       ├── pages/            # 12 application route pages
+│       └── utils/            # API fetch helper
+└── docs/                     # Architecture & technical testing guides
 ```
 
-## 10. Environment Variable Setup
+---
 
-Copy `backend/.env.example` to `backend/.env` and configure only what you need:
+## Testing
 
-- `KRISHIVED_WEATHER_PROVIDER` — defaults to `open-meteo` (keyless).
-- `KRISHIVED_CORS_ORIGINS` — explicit JSON array of allowed origins (never `*` with credentials).
-- `KRISHIVED_AUTH_ENABLED` — keep `false` for pure Guest Mode, or set `true` with a database URL and strong random secrets:
-  - `KRISHIVED_DATABASE_URL` (e.g., `sqlite:///./krishived_local.db` or PostgreSQL URL)
-  - `KRISHIVED_SESSION_SECRET` (random 32+ char secret)
-  - `KRISHIVED_CSRF_SECRET` (random 32+ char secret)
-  - `KRISHIVED_SESSION_COOKIE_SECURE` (`false` for local HTTP, `true` behind HTTPS)
-- Optional keys: `KRISHIVED_OPENWEATHER_API_KEY`, `KRISHIVED_AGMARKNET_API_KEY`.
-
-**Never commit `backend/.env` or local `.db` / `.sqlite` files.**
-
-## 11. Testing Instructions
-
-Run the backend regression test suite:
 ```bash
+# Backend regression suite (requires generated datasets, model artifacts, curated JSON resources, and backend/app/data_i18n/ localization overlays)
 cd backend
 pytest -v
-```
 
-Run the frontend production build check:
-```bash
+# Frontend production build
 npm --prefix frontend run build
 ```
 
-## 12. Model Evaluation Disclosures
+Latest verified local check (from the complete local project prior to artifact exclusion):
+- **Backend tests:** `57 passed, 0 failed` *(1 pre-existing `StarletteDeprecationWarning` regarding `httpx`/`httpx2`)*
+- **Frontend production build:** **Passed** (`2,091` modules transformed, `0` errors, `0` warnings)
 
-From `backend/app/ml/artifacts/crop_model_metrics.json`:
-- **Dataset:** `2,200` synthetic samples across `22` crop classes (`N, P, K, temperature, humidity, ph, rainfall`).
-- **Selected Model (Random Forest):**
-  - **Holdout Test Accuracy:** `87.27%`
-  - **5-Fold Cross-Validation Accuracy:** `87.91%`
-  - **Macro F1 Score:** `87.11%`
-- **Comparison Baselines:**
-  - SVM (RBF): `86.59%` holdout / `85.91%` 5-fold CV
-  - Logistic Regression: `86.36%` holdout / `85.73%` 5-fold CV
-  - Decision Tree: `80.68%` holdout / `79.64%` 5-fold CV
-- **Price Quantile Forecaster (`price_model_metrics.json`):** `6,336` rows trained, `2,112` evaluated, `2.56%` test MAPE on synthetic APMC data (`quantiles: 0.15, 0.50, 0.85`).
-- **Explainability Note:** Feature contributions use additive **Saabas tree-path decomposition** (a path-dependent approximation), not exact game-theoretic TreeSHAP.
+> These are results from local verification, not continuous external production monitoring.
 
-These are **dataset evaluation metrics only**. They do **not** guarantee real-world Maharashtra or village-level agricultural accuracy.
+---
 
-## 13. Data Limitations
+## Current Project Status
 
-- **Synthetic APMC Market Prices:** `apmc_mandi_prices.csv` contains synthetic reference prices, **not** verified live auction rates. Always verify with your local APMC or the official e-NAM portal before making selling decisions.
-- **No Guaranteed Scheme / Loan Eligibility:** Schemes and loan checklists are informational only; verify terms and deadlines directly on official government or bank portals.
-- **Optional External Services Not Configured by Default:** Live AGMARKNET/e-NAM API feed, SMS OTP verification, Redis-backed distributed rate limiting, and live PostgreSQL deployment are **not** verified as production-ready in this repository.
-- **Hardware GPS Accuracy:** Browser geolocation on laptops/desktops may fall back to coarse network/IP estimates; always confirm district, taluka, and village manually.
+- **Published Repository:** Initial public release is published at `https://github.com/shripawar000/KrishiVed-AI` (`main`).
+- **README Revision:** This README update is a **local, unpublished revision** awaiting owner review.
+- **Excluded Artifacts:** Datasets, serialized `.joblib` models, curated reference JSONs, and excluded localization overlays are not included in the public repository; redistribution rights remain subject to confirmation.
+- **Integration Status:** Live e-NAM / AGMARKNET feeds, SMS OTP verification, Redis rate limiting, and live PostgreSQL deployment are **not** verified as production-ready in this repository.
 
-## 14. Current Project Status
+---
 
-- Completed locally with Dark Premium UI redesign, post-redesign QA fixes, UI content cleanup, trilingual EN/MR/HI localization, OOD warnings, and verified local SQLite authentication flow.
-- Ready for repository review before public publication. Dataset and serialized artifact redistribution rights should be confirmed by the project owner prior to making the repository public.
+## License
+
+Licensed under the **MIT License** — Copyright © **2026 Shrinivas Pawar**.
+See [LICENSE](LICENSE) for full details. The MIT license applies only to original project source code owned by the copyright holder and does not cover excluded datasets, trained model binaries, third-party dependencies, or external data sources.
+
+---
+
+## Disclaimer
+
+KrishiVed-AI is an educational and decision-support project. All crop recommendations, fertilizer calculations, irrigation estimates, market references, and scheme/loan summaries are informational only and are **not** a substitute for professional agricultural, financial, or government guidance.
